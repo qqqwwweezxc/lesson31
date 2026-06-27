@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: django
+
+spec:
+  replicas: 2
+
+  selector:
+    matchLabels:
+      app: django
+
+  template:
+    metadata:
+      labels:
+        app: django
+
+    spec:
+      containers:
+        - name: django
+          image: lesson31:latest
+          imagePullPolicy: Never
+
+          ports:
+            - containerPort: 8000
+
+          env:
+            - name: POSTGRES_HOST
+              value: "postgres"
+
+            - name: MYSQL_HOST
+              value: "mysql"

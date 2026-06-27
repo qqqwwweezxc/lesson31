@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: StatefulSet
+
+metadata:
+  name: patroni
+
+spec:
+  serviceName: patroni
+  replicas: 3
+
+  selector:
+    matchLabels:
+      app: patroni
+
+  template:
+    metadata:
+      labels:
+        app: patroni
+
+    spec:
+      containers:
+        - name: patroni
+
+          image: patroni/patroni:latest
+
+          env:
+            - name: PATRONI_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+
+            - name: PATRONI_POSTGRESQL_DATA_DIR
+              value: /home/postgres/data
+
+            - name: PATRONI_POSTGRESQL_LISTEN
+              value: "0.0.0.0:5432"
+
+            - name: PATRONI_POSTGRESQL_CONNECT_ADDRESS
+              value: "$(POD_NAME):5432"
+
+            - name: POSTGRES_USER
+              value: myuser
+
+            - name: POSTGRES_PASSWORD
+              value: "testpassword"
+
+            - name: POSTGRES_DB
+              value: postgres
+
+          ports:
+            - containerPort: 5432
+
+          volumeMounts:
+            - name: postgres-storage
+              mountPath: /home/postgres/data
+
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-storage
+
+      spec:
+        accessModes:
+          - ReadWriteOnce
+
+        resources:
+          requests:
+            storage: 5Gi
